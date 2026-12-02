@@ -29,12 +29,24 @@ message ImuCorrections
     double x = 1;
     double y = 2;
     double z = 3;
+    double phi = 4;
+    double theta = 5;
+    double psi = 6;
 }
+
+enum TyrePosition {
+    FL = 0;
+    FR = 1;
+    RL = 2;
+    RR = 3;
+}
+
 
 message Tyre {
     string startDate = 1;
     string id = 2;
-    double kilometers = 3;
+    TyrePosition position = 3;
+    double kilometers = 4;
 }
 
 message Odometer {
