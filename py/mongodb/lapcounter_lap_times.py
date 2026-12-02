@@ -1,6 +1,6 @@
 from dataclasses import dataclass, field
 from enum import Enum
-from typing import List, Dict
+from typing import List, Dict, Optional
 
 from mongodb import lapcounter_lap_times_pb2
 from google.protobuf.json_format import MessageToJson, Parse
@@ -46,16 +46,11 @@ class LapTime:
     def deserializeFromProtobufString(cls, data: bytes) -> "LapTime":
         message = lapcounter_lap_times_pb2.LapTime()
         message.ParseFromString(data)
-        return cls(
-            number = message.number,
-            start_timestamp = message.start_timestamp,
-            end_timestamp = message.end_timestamp,
-            sectors = [int(val) for val in message.sectors],
-        )
+        return cls._from_proto(message)
 
     def serializeAsJsonString(self) -> str:
         self._populate_proto()
-        return MessageToJson(self._proto_message)
+        return MessageToJson(self._proto_message, preserving_proto_field_name=True)
 
     @classmethod
     def deserializeFromJsonString(cls, data: str) -> "LapTime":
@@ -73,6 +68,9 @@ class LapTimes:
     layout: str = ""
     driver: str = ""
     times: List[LapTime] = field(default_factory=list)
+    baseline_hash: str = ""
+    session_start_timestamp: int = 0
+    session_name: str = ""
     
     _proto_message: lapcounter_lap_times_pb2.LapTimes = field(init=False, repr=False)
 
@@ -92,6 +90,9 @@ class LapTimes:
             val._populate_proto()
             tmp = self._proto_message.times.add()
             tmp.CopyFrom(val._proto_message)
+        self._proto_message.baseline_hash = self.baseline_hash
+        self._proto_message.session_start_timestamp = self.session_start_timestamp
+        self._proto_message.session_name = self.session_name
 
     @classmethod
     def _from_proto(cls, proto_message) -> "LapTimes":
@@ -104,6 +105,9 @@ class LapTimes:
             layout = proto_message.layout,
             driver = proto_message.driver,
             times=[LapTime._from_proto(val) for val in proto_message.times],
+            baseline_hash = proto_message.baseline_hash,
+            session_start_timestamp = proto_message.session_start_timestamp,
+            session_name = proto_message.session_name,
         )
 
     def __str__(self):
@@ -117,20 +121,11 @@ class LapTimes:
     def deserializeFromProtobufString(cls, data: bytes) -> "LapTimes":
         message = lapcounter_lap_times_pb2.LapTimes()
         message.ParseFromString(data)
-        return cls(
-            version = message.version,
-            baseline_version = message.baseline_version,
-            vehicle_id = message.vehicle_id,
-            device_id = message.device_id,
-            location = message.location,
-            layout = message.layout,
-            driver = message.driver,
-            times = [LapTime._from_proto(val) for val in message.times],
-        )
+        return cls._from_proto(message)
 
     def serializeAsJsonString(self) -> str:
         self._populate_proto()
-        return MessageToJson(self._proto_message)
+        return MessageToJson(self._proto_message, preserving_proto_field_name=True)
 
     @classmethod
     def deserializeFromJsonString(cls, data: str) -> "LapTimes":

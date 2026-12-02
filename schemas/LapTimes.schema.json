@@ -11,7 +11,10 @@
                 "location",
                 "layout",
                 "driver",
-                "times"
+                "times",
+                "baseline_hash",
+                "session_start_timestamp",
+                "session_name"
             ],
             "properties": {
                 "version": {
@@ -37,17 +40,26 @@
                 },
                 "times": {
                     "items": {
-                        "$ref": "#/definitions/PbMongoDb.LapTime"
+                        "$ref": "#/definitions/PbTrack.LapTime"
                     },
                     "additionalProperties": false,
                     "type": "array"
+                },
+                "baseline_hash": {
+                    "type": "string"
+                },
+                "session_start_timestamp": {
+                    "type": "integer"
+                },
+                "session_name": {
+                    "type": "string"
                 }
             },
             "additionalProperties": false,
             "type": "object",
             "title": "Lap Times"
         },
-        "PbMongoDb.LapTime": {
+        "PbTrack.LapTime": {
             "required": [
                 "number",
                 "start_timestamp",

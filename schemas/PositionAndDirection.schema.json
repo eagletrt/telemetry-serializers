@@ -2,17 +2,17 @@
     "$schema": "http://json-schema.org/draft-04/schema#",
     "$ref": "#/definitions/PositionAndDirection",
     "definitions": {
-        "PbMongoDb.Vec2": {
+        "PbTrack.Vec2": {
             "required": [
                 "x",
                 "y"
             ],
             "properties": {
                 "x": {
-                    "type": "integer"
+                    "type": "number"
                 },
                 "y": {
-                    "type": "integer"
+                    "type": "number"
                 }
             },
             "additionalProperties": false,
@@ -26,11 +26,11 @@
             ],
             "properties": {
                 "position": {
-                    "$ref": "#/definitions/PbMongoDb.Vec2",
+                    "$ref": "#/definitions/PbTrack.Vec2",
                     "additionalProperties": false
                 },
                 "direction": {
-                    "$ref": "#/definitions/PbMongoDb.Vec2",
+                    "$ref": "#/definitions/PbTrack.Vec2",
                     "additionalProperties": false
                 }
             },

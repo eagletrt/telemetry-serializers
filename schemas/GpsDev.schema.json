@@ -5,26 +5,64 @@
         "GpsDev": {
             "required": [
                 "address",
-                "port",
                 "mode",
+                "tcpPort",
                 "enabled"
             ],
             "properties": {
                 "address": {
                     "type": "string"
                 },
-                "port": {
-                    "type": "string"
-                },
                 "mode": {
                     "type": "string"
                 },
+                "tcpPort": {
+                    "type": "integer"
+                },
                 "enabled": {
                     "type": "boolean"
+                },
+                "speed": {
+                    "type": "integer"
+                },
+                "port": {
+                    "type": "integer"
                 }
             },
             "additionalProperties": false,
             "type": "object",
+            "allOf": [
+                {
+                    "oneOf": [
+                        {
+                            "not": {
+                                "anyOf": [
+                                    {
+                                        "required": [
+                                            "speed"
+                                        ]
+                                    },
+                                    {
+                                        "required": [
+                                            "port"
+                                        ]
+                                    }
+                                ]
+                            }
+                        },
+                        {
+                            "required": [
+                                "speed"
+                            ]
+                        },
+                        {
+                            "required": [
+                                "port"
+                            ]
+                        }
+                    ]
+                }
+            ],
             "title": "Gps Dev"
         }
     }

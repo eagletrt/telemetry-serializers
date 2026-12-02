@@ -1,0 +1,90 @@
+{
+    "$schema": "http://json-schema.org/draft-04/schema#",
+    "$ref": "#/definitions/QueryRequest",
+    "definitions": {
+        "QueryRequest": {
+            "required": [
+                "start",
+                "stop",
+                "transactionId",
+                "networks",
+                "measurements",
+                "format",
+                "compression",
+                "maxRows",
+                "protocolVersion"
+            ],
+            "properties": {
+                "start": {
+                    "type": "integer",
+                    "description": "start interval, epoch microseconds"
+                },
+                "stop": {
+                    "type": "integer",
+                    "description": "end interval, epoch microseconds"
+                },
+                "transactionId": {
+                    "type": "string",
+                    "description": "redundant with topic, useful for logs and replay"
+                },
+                "networks": {
+                    "items": {
+                        "type": "string"
+                    },
+                    "type": "array",
+                    "description": "filter on networks, empty = all"
+                },
+                "measurements": {
+                    "items": {
+                        "type": "string"
+                    },
+                    "type": "array",
+                    "description": "filter on measurements, empty = all"
+                },
+                "format": {
+                    "enum": [
+                        "QUERY_FORMAT_CSV",
+                        0
+                    ],
+                    "oneOf": [
+                        {
+                            "type": "string"
+                        },
+                        {
+                            "type": "integer"
+                        }
+                    ],
+                    "title": "Query Format"
+                },
+                "compression": {
+                    "enum": [
+                        "QUERY_COMPRESSION_GZIP",
+                        0,
+                        "QUERY_COMPRESSION_NONE",
+                        1
+                    ],
+                    "oneOf": [
+                        {
+                            "type": "string"
+                        },
+                        {
+                            "type": "integer"
+                        }
+                    ],
+                    "title": "Query Compression"
+                },
+                "maxRows": {
+                    "type": "integer",
+                    "description": "0 = default limit on logger side"
+                },
+                "protocolVersion": {
+                    "type": "integer",
+                    "description": "current version: 1"
+                }
+            },
+            "additionalProperties": false,
+            "type": "object",
+            "title": "Query Request"
+        }
+    }
+}

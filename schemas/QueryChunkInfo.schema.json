@@ -1,0 +1,87 @@
+{
+    "$schema": "http://json-schema.org/draft-04/schema#",
+    "$ref": "#/definitions/QueryChunkInfo",
+    "definitions": {
+        "QueryChunkInfo": {
+            "required": [
+                "transactionId",
+                "network",
+                "measurement",
+                "topic",
+                "chunkNumber",
+                "rows",
+                "sizeBytes",
+                "hash",
+                "format",
+                "compression"
+            ],
+            "properties": {
+                "transactionId": {
+                    "type": "string"
+                },
+                "network": {
+                    "type": "string"
+                },
+                "measurement": {
+                    "type": "string"
+                },
+                "topic": {
+                    "type": "string",
+                    "description": "topic on which the payload was published"
+                },
+                "chunkNumber": {
+                    "type": "integer",
+                    "description": "1-based progressive in the transaction"
+                },
+                "rows": {
+                    "type": "integer",
+                    "description": "data rows, excluding the header"
+                },
+                "sizeBytes": {
+                    "type": "integer",
+                    "description": "size of the published payload"
+                },
+                "hash": {
+                    "type": "string",
+                    "description": "hexadecimal sha256 of the payload, for integrity verification"
+                },
+                "format": {
+                    "enum": [
+                        "QUERY_FORMAT_CSV",
+                        0
+                    ],
+                    "oneOf": [
+                        {
+                            "type": "string"
+                        },
+                        {
+                            "type": "integer"
+                        }
+                    ],
+                    "title": "Query Format"
+                },
+                "compression": {
+                    "enum": [
+                        "QUERY_COMPRESSION_GZIP",
+                        0,
+                        "QUERY_COMPRESSION_NONE",
+                        1
+                    ],
+                    "oneOf": [
+                        {
+                            "type": "string"
+                        },
+                        {
+                            "type": "integer"
+                        }
+                    ],
+                    "title": "Query Compression"
+                }
+            },
+            "additionalProperties": false,
+            "type": "object",
+            "title": "Query Chunk Info",
+            "description": "Descriptor of a chunk published on {vehicleId}/{deviceId}/query/{transactionId}/data/content/{network}--{measurement} The payload (compressed CSV) remains the raw body of that topic: only metadata travels here."
+        }
+    }
+}

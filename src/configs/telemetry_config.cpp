@@ -59,14 +59,30 @@ bool CanDevice::deserializeFromProtobufString(const std::string& str) {
 GpsDevice::GpsDevice(const PbConfigs::GpsDevice& protobuf) {
     address = protobuf.address();
     mode = protobuf.mode();
-    enabled = protobuf.enabled();
+    tcpPort = protobuf.tcpport();
+    enabled = protobuf.enabled();if(protobuf.has_speed()) {
+        speed = protobuf.speed();
+    } else {
+        speed = std::nullopt;
+    }if(protobuf.has_port()) {
+        port = protobuf.port();
+    } else {
+        port = std::nullopt;
+    }
 }
 
 GpsDevice::operator PbConfigs::GpsDevice() const {
     PbConfigs::GpsDevice ret;
     ret.set_address(address);
     ret.set_mode(mode);
+    ret.set_tcpport(tcpPort);
     ret.set_enabled(enabled);
+    if(speed.has_value()) {
+        ret.set_speed(speed.value());
+    }
+    if(port.has_value()) {
+        ret.set_port(port.value());
+    }
     return ret;
 }
 

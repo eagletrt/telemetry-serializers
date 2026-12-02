@@ -1,6 +1,6 @@
 from dataclasses import dataclass, field
 from enum import Enum
-from typing import List, Dict
+from typing import List, Dict, Optional
 
 from mongodb import lapcounter_lap_records_pb2
 from google.protobuf.json_format import MessageToJson, Parse
@@ -46,16 +46,11 @@ class LapRecord:
     def deserializeFromProtobufString(cls, data: bytes) -> "LapRecord":
         message = lapcounter_lap_records_pb2.LapRecord()
         message.ParseFromString(data)
-        return cls(
-            driver = message.driver,
-            start = message.start,
-            end = message.end,
-            sectors = [int(val) for val in message.sectors],
-        )
+        return cls._from_proto(message)
 
     def serializeAsJsonString(self) -> str:
         self._populate_proto()
-        return MessageToJson(self._proto_message)
+        return MessageToJson(self._proto_message, preserving_proto_field_name=True)
 
     @classmethod
     def deserializeFromJsonString(cls, data: str) -> "LapRecord":
@@ -98,15 +93,11 @@ class SectorsRecord:
     def deserializeFromProtobufString(cls, data: bytes) -> "SectorsRecord":
         message = lapcounter_lap_records_pb2.SectorsRecord()
         message.ParseFromString(data)
-        return cls(
-            driver = message.driver,
-            start_time_sector = message.start_time_sector,
-            end_time_sector = message.end_time_sector,
-        )
+        return cls._from_proto(message)
 
     def serializeAsJsonString(self) -> str:
         self._populate_proto()
-        return MessageToJson(self._proto_message)
+        return MessageToJson(self._proto_message, preserving_proto_field_name=True)
 
     @classmethod
     def deserializeFromJsonString(cls, data: str) -> "SectorsRecord":
@@ -155,19 +146,11 @@ class DriverRecord:
     def deserializeFromProtobufString(cls, data: bytes) -> "DriverRecord":
         message = lapcounter_lap_records_pb2.DriverRecord()
         message.ParseFromString(data)
-        return cls(
-            driver = message.driver,
-            best_lap = (
-                LapRecord._from_proto(message.best_lap)
-                if message.HasField("best_lap")
-                else None
-            ),
-            best_sectors = [SectorsRecord._from_proto(val) for val in message.best_sectors],
-        )
+        return cls._from_proto(message)
 
     def serializeAsJsonString(self) -> str:
         self._populate_proto()
-        return MessageToJson(self._proto_message)
+        return MessageToJson(self._proto_message, preserving_proto_field_name=True)
 
     @classmethod
     def deserializeFromJsonString(cls, data: str) -> "DriverRecord":
@@ -186,6 +169,9 @@ class LapRecords:
     best_lap: LapRecord = None
     best_sectors: List[SectorsRecord] = field(default_factory=list)
     drivers_records: List[DriverRecord] = field(default_factory=list)
+    baseline_hash: str = ""
+    session_start_timestamp: int = 0
+    session_name: str = ""
     
     _proto_message: lapcounter_lap_records_pb2.LapRecords = field(init=False, repr=False)
 
@@ -212,6 +198,9 @@ class LapRecords:
             val._populate_proto()
             tmp = self._proto_message.drivers_records.add()
             tmp.CopyFrom(val._proto_message)
+        self._proto_message.baseline_hash = self.baseline_hash
+        self._proto_message.session_start_timestamp = self.session_start_timestamp
+        self._proto_message.session_name = self.session_name
 
     @classmethod
     def _from_proto(cls, proto_message) -> "LapRecords":
@@ -225,6 +214,9 @@ class LapRecords:
             best_lap = LapRecord._from_proto(proto_message.best_lap),
             best_sectors=[SectorsRecord._from_proto(val) for val in proto_message.best_sectors],
             drivers_records=[DriverRecord._from_proto(val) for val in proto_message.drivers_records],
+            baseline_hash = proto_message.baseline_hash,
+            session_start_timestamp = proto_message.session_start_timestamp,
+            session_name = proto_message.session_name,
         )
 
     def __str__(self):
@@ -238,25 +230,11 @@ class LapRecords:
     def deserializeFromProtobufString(cls, data: bytes) -> "LapRecords":
         message = lapcounter_lap_records_pb2.LapRecords()
         message.ParseFromString(data)
-        return cls(
-            version = message.version,
-            baseline_version = message.baseline_version,
-            vehicle_id = message.vehicle_id,
-            device_id = message.device_id,
-            location = message.location,
-            layout = message.layout,
-            best_lap = (
-                LapRecord._from_proto(message.best_lap)
-                if message.HasField("best_lap")
-                else None
-            ),
-            best_sectors = [SectorsRecord._from_proto(val) for val in message.best_sectors],
-            drivers_records = [DriverRecord._from_proto(val) for val in message.drivers_records],
-        )
+        return cls._from_proto(message)
 
     def serializeAsJsonString(self) -> str:
         self._populate_proto()
-        return MessageToJson(self._proto_message)
+        return MessageToJson(self._proto_message, preserving_proto_field_name=True)
 
     @classmethod
     def deserializeFromJsonString(cls, data: str) -> "LapRecords":

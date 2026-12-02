@@ -169,6 +169,7 @@
             "required": [
                 "address",
                 "mode",
+                "tcpPort",
                 "enabled"
             ],
             "properties": {
@@ -178,12 +179,53 @@
                 "mode": {
                     "type": "string"
                 },
+                "tcpPort": {
+                    "type": "integer"
+                },
                 "enabled": {
                     "type": "boolean"
+                },
+                "speed": {
+                    "type": "integer"
+                },
+                "port": {
+                    "type": "integer"
                 }
             },
             "additionalProperties": false,
             "type": "object",
+            "allOf": [
+                {
+                    "oneOf": [
+                        {
+                            "not": {
+                                "anyOf": [
+                                    {
+                                        "required": [
+                                            "speed"
+                                        ]
+                                    },
+                                    {
+                                        "required": [
+                                            "port"
+                                        ]
+                                    }
+                                ]
+                            }
+                        },
+                        {
+                            "required": [
+                                "speed"
+                            ]
+                        },
+                        {
+                            "required": [
+                                "port"
+                            ]
+                        }
+                    ]
+                }
+            ],
             "title": "Gps Device"
         },
         "PbConfigs.TpmsSensorIds": {

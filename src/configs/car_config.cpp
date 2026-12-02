@@ -160,6 +160,9 @@ ImuCorrections::ImuCorrections(const PbConfigs::ImuCorrections& protobuf) {
     x = protobuf.x();
     y = protobuf.y();
     z = protobuf.z();
+    phi = protobuf.phi();
+    theta = protobuf.theta();
+    psi = protobuf.psi();
 }
 
 ImuCorrections::operator PbConfigs::ImuCorrections() const {
@@ -167,6 +170,9 @@ ImuCorrections::operator PbConfigs::ImuCorrections() const {
     ret.set_x(x);
     ret.set_y(y);
     ret.set_z(z);
+    ret.set_phi(phi);
+    ret.set_theta(theta);
+    ret.set_psi(psi);
     return ret;
 }
 
@@ -208,6 +214,7 @@ bool ImuCorrections::deserializeFromProtobufString(const std::string& str) {
 Tyre::Tyre(const PbConfigs::Tyre& protobuf) {
     startDate = protobuf.startdate();
     id = protobuf.id();
+    position = static_cast<TyrePosition>(protobuf.position());
     kilometers = protobuf.kilometers();
 }
 
@@ -215,6 +222,7 @@ Tyre::operator PbConfigs::Tyre() const {
     PbConfigs::Tyre ret;
     ret.set_startdate(startDate);
     ret.set_id(id);
+    ret.set_position(static_cast<PbConfigs::TyrePosition>(position));
     ret.set_kilometers(kilometers);
     return ret;
 }

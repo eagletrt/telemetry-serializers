@@ -12,7 +12,11 @@
                 "layout",
                 "start_line",
                 "finish_line",
-                "sectors"
+                "sectors",
+                "baseline_hash",
+                "start_s",
+                "sectors_s",
+                "baseline_length"
             ],
             "properties": {
                 "version": {
@@ -34,37 +38,52 @@
                     "type": "string"
                 },
                 "start_line": {
-                    "$ref": "#/definitions/PbMongoDb.PositionAndDirection",
+                    "$ref": "#/definitions/PbTrack.PositionAndDirection",
                     "additionalProperties": false
                 },
                 "finish_line": {
-                    "$ref": "#/definitions/PbMongoDb.PositionAndDirection",
+                    "$ref": "#/definitions/PbTrack.PositionAndDirection",
                     "additionalProperties": false
                 },
                 "sectors": {
                     "items": {
-                        "$ref": "#/definitions/PbMongoDb.PositionAndDirection"
+                        "$ref": "#/definitions/PbTrack.PositionAndDirection"
                     },
                     "additionalProperties": false,
                     "type": "array"
+                },
+                "baseline_hash": {
+                    "type": "string"
+                },
+                "start_s": {
+                    "type": "number"
+                },
+                "sectors_s": {
+                    "items": {
+                        "type": "number"
+                    },
+                    "type": "array"
+                },
+                "baseline_length": {
+                    "type": "number"
                 }
             },
             "additionalProperties": false,
             "type": "object",
             "title": "Layout"
         },
-        "PbMongoDb.PositionAndDirection": {
+        "PbTrack.PositionAndDirection": {
             "required": [
                 "position",
                 "direction"
             ],
             "properties": {
                 "position": {
-                    "$ref": "#/definitions/PbMongoDb.Vec2",
+                    "$ref": "#/definitions/PbTrack.Vec2",
                     "additionalProperties": false
                 },
                 "direction": {
-                    "$ref": "#/definitions/PbMongoDb.Vec2",
+                    "$ref": "#/definitions/PbTrack.Vec2",
                     "additionalProperties": false
                 }
             },
@@ -72,17 +91,17 @@
             "type": "object",
             "title": "Position And Direction"
         },
-        "PbMongoDb.Vec2": {
+        "PbTrack.Vec2": {
             "required": [
                 "x",
                 "y"
             ],
             "properties": {
                 "x": {
-                    "type": "integer"
+                    "type": "number"
                 },
                 "y": {
-                    "type": "integer"
+                    "type": "number"
                 }
             },
             "additionalProperties": false,

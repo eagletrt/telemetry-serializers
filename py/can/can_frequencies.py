@@ -1,6 +1,6 @@
 from dataclasses import dataclass, field
 from enum import Enum
-from typing import List, Dict
+from typing import List, Dict, Optional
 
 from can import can_frequencies_pb2
 from google.protobuf.json_format import MessageToJson, Parse
@@ -47,17 +47,11 @@ class CanFrequency:
     def deserializeFromProtobufString(cls, data: bytes) -> "CanFrequency":
         message = can_frequencies_pb2.CanFrequency()
         message.ParseFromString(data)
-        return cls(
-            timestamp = message.timestamp,
-            id = message.id,
-            name = message.name,
-            data = message.data,
-            frequency = message.frequency,
-        )
+        return cls._from_proto(message)
 
     def serializeAsJsonString(self) -> str:
         self._populate_proto()
-        return MessageToJson(self._proto_message)
+        return MessageToJson(self._proto_message, preserving_proto_field_name=True)
 
     @classmethod
     def deserializeFromJsonString(cls, data: str) -> "CanFrequency":
@@ -78,8 +72,7 @@ class CanFrequencies:
         self._proto_message.frequencies.clear()
         for key, val in self.frequencies.items():
             val._populate_proto()
-            tmp = self._proto_message.frequencies.setdefault(key)
-            tmp.CopyFrom(val._proto_message)
+            self._proto_message.frequencies[key].CopyFrom(val._proto_message)
 
     @classmethod
     def _from_proto(cls, proto_message) -> "CanFrequencies":
@@ -98,13 +91,11 @@ class CanFrequencies:
     def deserializeFromProtobufString(cls, data: bytes) -> "CanFrequencies":
         message = can_frequencies_pb2.CanFrequencies()
         message.ParseFromString(data)
-        return cls(
-            frequencies = {key: CanFrequency._from_proto(val) for key, val in message.frequencies.items()},
-        )
+        return cls._from_proto(message)
 
     def serializeAsJsonString(self) -> str:
         self._populate_proto()
-        return MessageToJson(self._proto_message)
+        return MessageToJson(self._proto_message, preserving_proto_field_name=True)
 
     @classmethod
     def deserializeFromJsonString(cls, data: str) -> "CanFrequencies":
@@ -127,8 +118,7 @@ class CanNetworksFrequencies:
         self._proto_message.networks.clear()
         for key, val in self.networks.items():
             val._populate_proto()
-            tmp = self._proto_message.networks.setdefault(key)
-            tmp.CopyFrom(val._proto_message)
+            self._proto_message.networks[key].CopyFrom(val._proto_message)
 
     @classmethod
     def _from_proto(cls, proto_message) -> "CanNetworksFrequencies":
@@ -148,14 +138,11 @@ class CanNetworksFrequencies:
     def deserializeFromProtobufString(cls, data: bytes) -> "CanNetworksFrequencies":
         message = can_frequencies_pb2.CanNetworksFrequencies()
         message.ParseFromString(data)
-        return cls(
-            timestamp = message.timestamp,
-            networks = {key: CanFrequencies._from_proto(val) for key, val in message.networks.items()},
-        )
+        return cls._from_proto(message)
 
     def serializeAsJsonString(self) -> str:
         self._populate_proto()
-        return MessageToJson(self._proto_message)
+        return MessageToJson(self._proto_message, preserving_proto_field_name=True)
 
     @classmethod
     def deserializeFromJsonString(cls, data: str) -> "CanNetworksFrequencies":

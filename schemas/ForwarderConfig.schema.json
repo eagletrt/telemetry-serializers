@@ -5,15 +5,32 @@
         "ForwarderConfig": {
             "required": [
                 "gpsDevice",
-                "ntripClient"
+                "ntripClient",
+                "mode"
             ],
             "properties": {
                 "gpsDevice": {
-                    "$ref": "#/definitions/PbConfigs.GpsDev",
-                    "additionalProperties": false
+                    "items": {
+                        "$ref": "#/definitions/PbConfigs.GpsDev"
+                    },
+                    "additionalProperties": false,
+                    "type": "array"
                 },
                 "ntripClient": {
                     "$ref": "#/definitions/PbConfigs.NtripClient",
+                    "additionalProperties": false
+                },
+                "mode": {
+                    "type": "string"
+                },
+                "vehicleId": {
+                    "type": "string"
+                },
+                "deviceId": {
+                    "type": "string"
+                },
+                "mqtt": {
+                    "$ref": "#/definitions/PbConfigs.MqttBroker",
                     "additionalProperties": false
                 }
             },
@@ -24,27 +41,82 @@
         "PbConfigs.GpsDev": {
             "required": [
                 "address",
-                "port",
                 "mode",
+                "tcpPort",
                 "enabled"
             ],
             "properties": {
                 "address": {
                     "type": "string"
                 },
-                "port": {
-                    "type": "string"
-                },
                 "mode": {
                     "type": "string"
                 },
+                "tcpPort": {
+                    "type": "integer"
+                },
                 "enabled": {
                     "type": "boolean"
+                },
+                "speed": {
+                    "type": "integer"
+                },
+                "port": {
+                    "type": "integer"
                 }
             },
             "additionalProperties": false,
             "type": "object",
+            "allOf": [
+                {
+                    "oneOf": [
+                        {
+                            "not": {
+                                "anyOf": [
+                                    {
+                                        "required": [
+                                            "speed"
+                                        ]
+                                    },
+                                    {
+                                        "required": [
+                                            "port"
+                                        ]
+                                    }
+                                ]
+                            }
+                        },
+                        {
+                            "required": [
+                                "speed"
+                            ]
+                        },
+                        {
+                            "required": [
+                                "port"
+                            ]
+                        }
+                    ]
+                }
+            ],
             "title": "Gps Dev"
+        },
+        "PbConfigs.MqttBroker": {
+            "required": [
+                "host",
+                "port"
+            ],
+            "properties": {
+                "host": {
+                    "type": "string"
+                },
+                "port": {
+                    "type": "integer"
+                }
+            },
+            "additionalProperties": false,
+            "type": "object",
+            "title": "Mqtt Broker"
         },
         "PbConfigs.NtripClient": {
             "required": [

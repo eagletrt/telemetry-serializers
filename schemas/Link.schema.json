@@ -1,0 +1,66 @@
+{
+    "$schema": "http://json-schema.org/draft-04/schema#",
+    "$ref": "#/definitions/Link",
+    "definitions": {
+        "Link": {
+            "required": [
+                "name",
+                "connected",
+                "bytesSent",
+                "bytesReceived",
+                "rttMs",
+                "kind",
+                "lastDataUs",
+                "lastDisconnectUs"
+            ],
+            "properties": {
+                "name": {
+                    "type": "string"
+                },
+                "connected": {
+                    "type": "boolean"
+                },
+                "bytesSent": {
+                    "type": "integer"
+                },
+                "bytesReceived": {
+                    "type": "integer"
+                },
+                "rttMs": {
+                    "type": "number",
+                    "description": "NaN when not measured."
+                },
+                "kind": {
+                    "enum": [
+                        "LINK_KIND_UNKNOWN",
+                        0,
+                        "LINK_KIND_ANTENNA",
+                        1,
+                        "LINK_KIND_CLIENT",
+                        2
+                    ],
+                    "oneOf": [
+                        {
+                            "type": "string"
+                        },
+                        {
+                            "type": "integer"
+                        }
+                    ],
+                    "title": "Link Kind"
+                },
+                "lastDataUs": {
+                    "type": "integer",
+                    "description": "Last time data arrived on this link. Only set in the disconnection message."
+                },
+                "lastDisconnectUs": {
+                    "type": "integer",
+                    "description": "Time the link went down. 0 while connected."
+                }
+            },
+            "additionalProperties": false,
+            "type": "object",
+            "title": "Link"
+        }
+    }
+}

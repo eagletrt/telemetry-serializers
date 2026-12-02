@@ -112,7 +112,10 @@
             "required": [
                 "x",
                 "y",
-                "z"
+                "z",
+                "phi",
+                "theta",
+                "psi"
             ],
             "properties": {
                 "x": {
@@ -122,6 +125,15 @@
                     "type": "number"
                 },
                 "z": {
+                    "type": "number"
+                },
+                "phi": {
+                    "type": "number"
+                },
+                "theta": {
+                    "type": "number"
+                },
+                "psi": {
                     "type": "number"
                 }
             },
@@ -162,6 +174,7 @@
             "required": [
                 "startDate",
                 "id",
+                "position",
                 "kilometers"
             ],
             "properties": {
@@ -170,6 +183,27 @@
                 },
                 "id": {
                     "type": "string"
+                },
+                "position": {
+                    "enum": [
+                        "FL",
+                        0,
+                        "FR",
+                        1,
+                        "RL",
+                        2,
+                        "RR",
+                        3
+                    ],
+                    "oneOf": [
+                        {
+                            "type": "string"
+                        },
+                        {
+                            "type": "integer"
+                        }
+                    ],
+                    "title": "Tyre Position"
                 },
                 "kilometers": {
                     "type": "number"

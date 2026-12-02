@@ -2,7 +2,7 @@
     "$schema": "http://json-schema.org/draft-04/schema#",
     "$ref": "#/definitions/SessionConfig",
     "definitions": {
-        "PbConfigs.Weather": {
+        "Pbquery.Weather": {
             "required": [
                 "ambientTemperature",
                 "trackTemperature",
@@ -57,7 +57,7 @@
                     "type": "string"
                 },
                 "weather": {
-                    "$ref": "#/definitions/PbConfigs.Weather",
+                    "$ref": "#/definitions/Pbquery.Weather",
                     "additionalProperties": false
                 },
                 "notes": {

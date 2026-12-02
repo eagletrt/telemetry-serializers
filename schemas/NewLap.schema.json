@@ -4,10 +4,14 @@
     "definitions": {
         "NewLap": {
             "required": [
-                "timestamp"
+                "timestamp",
+                "lapNumber"
             ],
             "properties": {
                 "timestamp": {
+                    "type": "integer"
+                },
+                "lapNumber": {
                     "type": "integer"
                 }
             },

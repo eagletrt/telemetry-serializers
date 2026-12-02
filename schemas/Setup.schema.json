@@ -1,0 +1,74 @@
+{
+    "$schema": "http://json-schema.org/draft-04/schema#",
+    "$ref": "#/definitions/Setup",
+    "definitions": {
+        "PbMonitor.CapabilityEntry": {
+            "required": [
+                "capability"
+            ],
+            "properties": {
+                "capability": {
+                    "enum": [
+                        "CAPABILITY_CPU_STATS",
+                        0,
+                        "CAPABILITY_RAM_STATS",
+                        1,
+                        "CAPABILITY_CONNECTION_STATS",
+                        2
+                    ],
+                    "oneOf": [
+                        {
+                            "type": "string"
+                        },
+                        {
+                            "type": "integer"
+                        }
+                    ],
+                    "title": "Capability"
+                }
+            },
+            "additionalProperties": false,
+            "type": "object",
+            "title": "Capability Entry",
+            "description": "Wraps a single Capability, because the generator supports lists of messages but not lists of enums."
+        },
+        "Setup": {
+            "required": [
+                "timestamp",
+                "name",
+                "version",
+                "address",
+                "heartbeatSeconds",
+                "capabilities"
+            ],
+            "properties": {
+                "timestamp": {
+                    "type": "integer"
+                },
+                "name": {
+                    "type": "string"
+                },
+                "version": {
+                    "type": "string"
+                },
+                "address": {
+                    "type": "string"
+                },
+                "heartbeatSeconds": {
+                    "type": "integer"
+                },
+                "capabilities": {
+                    "items": {
+                        "$ref": "#/definitions/PbMonitor.CapabilityEntry"
+                    },
+                    "additionalProperties": false,
+                    "type": "array",
+                    "description": "Capabilities enabled in this run of the service."
+                }
+            },
+            "additionalProperties": false,
+            "type": "object",
+            "title": "Setup"
+        }
+    }
+}

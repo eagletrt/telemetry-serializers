@@ -1,6 +1,6 @@
 from dataclasses import dataclass, field
 from enum import Enum
-from typing import List, Dict
+from typing import List, Dict, Optional
 
 from data import telemetry_lap_data_pb2
 from google.protobuf.json_format import MessageToJson, Parse
@@ -37,13 +37,11 @@ class VectorDouble:
     def deserializeFromProtobufString(cls, data: bytes) -> "VectorDouble":
         message = telemetry_lap_data_pb2.VectorDouble()
         message.ParseFromString(data)
-        return cls(
-            buffer = [float(val) for val in message.buffer],
-        )
+        return cls._from_proto(message)
 
     def serializeAsJsonString(self) -> str:
         self._populate_proto()
-        return MessageToJson(self._proto_message)
+        return MessageToJson(self._proto_message, preserving_proto_field_name=True)
 
     @classmethod
     def deserializeFromJsonString(cls, data: str) -> "VectorDouble":
@@ -64,8 +62,7 @@ class DataFile:
         self._proto_message.data.clear()
         for key, val in self.data.items():
             val._populate_proto()
-            tmp = self._proto_message.data.setdefault(key)
-            tmp.CopyFrom(val._proto_message)
+            self._proto_message.data[key].CopyFrom(val._proto_message)
 
     @classmethod
     def _from_proto(cls, proto_message) -> "DataFile":
@@ -84,13 +81,11 @@ class DataFile:
     def deserializeFromProtobufString(cls, data: bytes) -> "DataFile":
         message = telemetry_lap_data_pb2.DataFile()
         message.ParseFromString(data)
-        return cls(
-            data = {key: VectorDouble._from_proto(val) for key, val in message.data.items()},
-        )
+        return cls._from_proto(message)
 
     def serializeAsJsonString(self) -> str:
         self._populate_proto()
-        return MessageToJson(self._proto_message)
+        return MessageToJson(self._proto_message, preserving_proto_field_name=True)
 
     @classmethod
     def deserializeFromJsonString(cls, data: str) -> "DataFile":
@@ -106,6 +101,7 @@ class TelemetryLapData:
     driver: str = ""
     lapNumber: int = 0
     filenameHash: str = ""
+    sessionName: str = ""
     
     _proto_message: telemetry_lap_data_pb2.TelemetryLapData = field(init=False, repr=False)
 
@@ -119,6 +115,7 @@ class TelemetryLapData:
         self._proto_message.driver = self.driver
         self._proto_message.lapNumber = self.lapNumber
         self._proto_message.filenameHash = self.filenameHash
+        self._proto_message.sessionName = self.sessionName
 
     @classmethod
     def _from_proto(cls, proto_message) -> "TelemetryLapData":
@@ -129,6 +126,7 @@ class TelemetryLapData:
             driver = proto_message.driver,
             lapNumber = proto_message.lapNumber,
             filenameHash = proto_message.filenameHash,
+            sessionName = proto_message.sessionName,
         )
 
     def __str__(self):
@@ -142,18 +140,11 @@ class TelemetryLapData:
     def deserializeFromProtobufString(cls, data: bytes) -> "TelemetryLapData":
         message = telemetry_lap_data_pb2.TelemetryLapData()
         message.ParseFromString(data)
-        return cls(
-            dateTime = message.dateTime,
-            trackLocation = message.trackLocation,
-            trackLayout = message.trackLayout,
-            driver = message.driver,
-            lapNumber = message.lapNumber,
-            filenameHash = message.filenameHash,
-        )
+        return cls._from_proto(message)
 
     def serializeAsJsonString(self) -> str:
         self._populate_proto()
-        return MessageToJson(self._proto_message)
+        return MessageToJson(self._proto_message, preserving_proto_field_name=True)
 
     @classmethod
     def deserializeFromJsonString(cls, data: str) -> "TelemetryLapData":
@@ -194,13 +185,11 @@ class DataBase:
     def deserializeFromProtobufString(cls, data: bytes) -> "DataBase":
         message = telemetry_lap_data_pb2.DataBase()
         message.ParseFromString(data)
-        return cls(
-            lapsData = [TelemetryLapData._from_proto(val) for val in message.lapsData],
-        )
+        return cls._from_proto(message)
 
     def serializeAsJsonString(self) -> str:
         self._populate_proto()
-        return MessageToJson(self._proto_message)
+        return MessageToJson(self._proto_message, preserving_proto_field_name=True)
 
     @classmethod
     def deserializeFromJsonString(cls, data: str) -> "DataBase":

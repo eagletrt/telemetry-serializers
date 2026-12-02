@@ -1,6 +1,6 @@
 from dataclasses import dataclass, field
 from enum import Enum
-from typing import List, Dict
+from typing import List, Dict, Optional
 
 from mongodb import lapcounter_layout_pb2
 from google.protobuf.json_format import MessageToJson, Parse
@@ -8,8 +8,8 @@ from google.protobuf.json_format import MessageToJson, Parse
 
 @dataclass
 class Vec2:
-    x: int = 0
-    y: int = 0
+    x: float = 0.0
+    y: float = 0.0
     
     _proto_message: lapcounter_layout_pb2.Vec2 = field(init=False, repr=False)
 
@@ -38,14 +38,11 @@ class Vec2:
     def deserializeFromProtobufString(cls, data: bytes) -> "Vec2":
         message = lapcounter_layout_pb2.Vec2()
         message.ParseFromString(data)
-        return cls(
-            x = message.x,
-            y = message.y,
-        )
+        return cls._from_proto(message)
 
     def serializeAsJsonString(self) -> str:
         self._populate_proto()
-        return MessageToJson(self._proto_message)
+        return MessageToJson(self._proto_message, preserving_proto_field_name=True)
 
     @classmethod
     def deserializeFromJsonString(cls, data: str) -> "Vec2":
@@ -89,22 +86,11 @@ class PositionAndDirection:
     def deserializeFromProtobufString(cls, data: bytes) -> "PositionAndDirection":
         message = lapcounter_layout_pb2.PositionAndDirection()
         message.ParseFromString(data)
-        return cls(
-            position = (
-                Vec2._from_proto(message.position)
-                if message.HasField("position")
-                else None
-            ),
-            direction = (
-                Vec2._from_proto(message.direction)
-                if message.HasField("direction")
-                else None
-            ),
-        )
+        return cls._from_proto(message)
 
     def serializeAsJsonString(self) -> str:
         self._populate_proto()
-        return MessageToJson(self._proto_message)
+        return MessageToJson(self._proto_message, preserving_proto_field_name=True)
 
     @classmethod
     def deserializeFromJsonString(cls, data: str) -> "PositionAndDirection":
@@ -123,6 +109,10 @@ class Layout:
     start_line: PositionAndDirection = None
     finish_line: PositionAndDirection = None
     sectors: List[PositionAndDirection] = field(default_factory=list)
+    baseline_hash: str = ""
+    start_s: float = 0.0
+    sectors_s: List[float] = field(default_factory=list)
+    baseline_length: float = 0.0
     
     _proto_message: lapcounter_layout_pb2.Layout = field(init=False, repr=False)
 
@@ -147,6 +137,12 @@ class Layout:
             val._populate_proto()
             tmp = self._proto_message.sectors.add()
             tmp.CopyFrom(val._proto_message)
+        self._proto_message.baseline_hash = self.baseline_hash
+        self._proto_message.start_s = self.start_s
+        del self._proto_message.sectors_s[:]
+        for val in self.sectors_s:
+            self._proto_message.sectors_s.append(val)
+        self._proto_message.baseline_length = self.baseline_length
 
     @classmethod
     def _from_proto(cls, proto_message) -> "Layout":
@@ -160,6 +156,10 @@ class Layout:
             start_line = PositionAndDirection._from_proto(proto_message.start_line),
             finish_line = PositionAndDirection._from_proto(proto_message.finish_line),
             sectors=[PositionAndDirection._from_proto(val) for val in proto_message.sectors],
+            baseline_hash = proto_message.baseline_hash,
+            start_s = proto_message.start_s,
+            sectors_s=[float(val) for val in proto_message.sectors_s],
+            baseline_length = proto_message.baseline_length,
         )
 
     def __str__(self):
@@ -173,29 +173,11 @@ class Layout:
     def deserializeFromProtobufString(cls, data: bytes) -> "Layout":
         message = lapcounter_layout_pb2.Layout()
         message.ParseFromString(data)
-        return cls(
-            version = message.version,
-            baseline_version = message.baseline_version,
-            vehicle_id = message.vehicle_id,
-            device_id = message.device_id,
-            location = message.location,
-            layout = message.layout,
-            start_line = (
-                PositionAndDirection._from_proto(message.start_line)
-                if message.HasField("start_line")
-                else None
-            ),
-            finish_line = (
-                PositionAndDirection._from_proto(message.finish_line)
-                if message.HasField("finish_line")
-                else None
-            ),
-            sectors = [PositionAndDirection._from_proto(val) for val in message.sectors],
-        )
+        return cls._from_proto(message)
 
     def serializeAsJsonString(self) -> str:
         self._populate_proto()
-        return MessageToJson(self._proto_message)
+        return MessageToJson(self._proto_message, preserving_proto_field_name=True)
 
     @classmethod
     def deserializeFromJsonString(cls, data: str) -> "Layout":
