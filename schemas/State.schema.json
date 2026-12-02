@@ -34,7 +34,8 @@
                             "type": "integer"
                         }
                     ],
-                    "title": "Service State"
+                    "title": "Field and enum numbers are part of the wire format: never reuse or change them.\n A timestamp equal to 0 means \"not available\" (never set), not the Unix epoch.",
+                    "description": "Field and enum numbers are part of the wire format: never reuse or change them. A timestamp equal to 0 means \"not available\" (never set), not the Unix epoch."
                 }
             },
             "additionalProperties": false,

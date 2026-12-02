@@ -8,7 +8,10 @@
                 "connected",
                 "bytesSent",
                 "bytesReceived",
-                "rttMs"
+                "rttMs",
+                "kind",
+                "lastDataUs",
+                "lastDisconnectUs"
             ],
             "properties": {
                 "name": {
@@ -24,7 +27,35 @@
                     "type": "integer"
                 },
                 "rttMs": {
-                    "type": "number"
+                    "type": "number",
+                    "description": "NaN when not measured."
+                },
+                "kind": {
+                    "enum": [
+                        "LINK_KIND_UNKNOWN",
+                        0,
+                        "LINK_KIND_ANTENNA",
+                        1,
+                        "LINK_KIND_CLIENT",
+                        2
+                    ],
+                    "oneOf": [
+                        {
+                            "type": "string"
+                        },
+                        {
+                            "type": "integer"
+                        }
+                    ],
+                    "title": "Link Kind"
+                },
+                "lastDataUs": {
+                    "type": "integer",
+                    "description": "Last time data arrived on this link. Only set in the disconnection message."
+                },
+                "lastDisconnectUs": {
+                    "type": "integer",
+                    "description": "Time the link went down. 0 while connected."
                 }
             },
             "additionalProperties": false,

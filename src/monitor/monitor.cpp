@@ -7,12 +7,58 @@ namespace Serializers
 {
 namespace Monitor
 {
+CapabilityEntry::CapabilityEntry(const PbMonitor::CapabilityEntry& protobuf) {
+    capability = static_cast<Capability>(protobuf.capability());
+}
+
+CapabilityEntry::operator PbMonitor::CapabilityEntry() const {
+    PbMonitor::CapabilityEntry ret;
+    ret.set_capability(static_cast<PbMonitor::Capability>(capability));
+    return ret;
+}
+
+std::string CapabilityEntry::serializeAsJsonString() const {
+    PbMonitor::CapabilityEntry protobuf(*this);
+    std::string ret;
+    google::protobuf::util::JsonPrintOptions options;
+    options.add_whitespace = true;
+    std::ignore = google::protobuf::util::MessageToJsonString(protobuf, &ret, options);
+    return ret;
+}
+
+std::string CapabilityEntry::serializeAsProtobufString() const {
+    PbMonitor::CapabilityEntry protobuf(*this);
+    return protobuf.SerializeAsString();
+}
+
+bool CapabilityEntry::deserializeFromJsonString(const std::string& str) {
+    PbMonitor::CapabilityEntry protobuf;
+    auto status = google::protobuf::util::JsonStringToMessage(str, &protobuf);
+    if(status.ok()) {
+        *this = protobuf;
+        return true;
+    } else {
+        return false;
+    }
+}
+
+bool CapabilityEntry::deserializeFromProtobufString(const std::string& str) {
+    PbMonitor::CapabilityEntry protobuf;
+    if(protobuf.ParseFromString(str)) {
+        *this = protobuf;
+        return true;
+    } else {
+        return false;
+    }
+}
+
 Setup::Setup(const PbMonitor::Setup& protobuf) {
     timestamp = protobuf.timestamp();
     name = protobuf.name();
     version = protobuf.version();
     address = protobuf.address();
     heartbeatSeconds = protobuf.heartbeatseconds();
+    capabilities = {protobuf.capabilities().begin(), protobuf.capabilities().end()};
 }
 
 Setup::operator PbMonitor::Setup() const {
@@ -22,6 +68,7 @@ Setup::operator PbMonitor::Setup() const {
     ret.set_version(version);
     ret.set_address(address);
     ret.set_heartbeatseconds(heartbeatSeconds);
+    *(ret.mutable_capabilities()) = {capabilities.begin(), capabilities.end()};
     return ret;
 }
 
@@ -154,6 +201,59 @@ bool Alive::deserializeFromProtobufString(const std::string& str) {
     }
 }
 
+Log::Log(const PbMonitor::Log& protobuf) {
+    timestamp = protobuf.timestamp();
+    severity = static_cast<Severity>(protobuf.severity());
+    text = protobuf.text();
+    dropped = protobuf.dropped();
+    truncated = protobuf.truncated();
+}
+
+Log::operator PbMonitor::Log() const {
+    PbMonitor::Log ret;
+    ret.set_timestamp(timestamp);
+    ret.set_severity(static_cast<PbMonitor::Severity>(severity));
+    ret.set_text(text);
+    ret.set_dropped(dropped);
+    ret.set_truncated(truncated);
+    return ret;
+}
+
+std::string Log::serializeAsJsonString() const {
+    PbMonitor::Log protobuf(*this);
+    std::string ret;
+    google::protobuf::util::JsonPrintOptions options;
+    options.add_whitespace = true;
+    std::ignore = google::protobuf::util::MessageToJsonString(protobuf, &ret, options);
+    return ret;
+}
+
+std::string Log::serializeAsProtobufString() const {
+    PbMonitor::Log protobuf(*this);
+    return protobuf.SerializeAsString();
+}
+
+bool Log::deserializeFromJsonString(const std::string& str) {
+    PbMonitor::Log protobuf;
+    auto status = google::protobuf::util::JsonStringToMessage(str, &protobuf);
+    if(status.ok()) {
+        *this = protobuf;
+        return true;
+    } else {
+        return false;
+    }
+}
+
+bool Log::deserializeFromProtobufString(const std::string& str) {
+    PbMonitor::Log protobuf;
+    if(protobuf.ParseFromString(str)) {
+        *this = protobuf;
+        return true;
+    } else {
+        return false;
+    }
+}
+
 CpuStats::CpuStats(const PbMonitor::CpuStats& protobuf) {
     timestamp = protobuf.timestamp();
     usage = protobuf.usage();
@@ -262,6 +362,9 @@ Link::Link(const PbMonitor::Link& protobuf) {
     bytesSent = protobuf.bytessent();
     bytesReceived = protobuf.bytesreceived();
     rttMs = protobuf.rttms();
+    kind = static_cast<LinkKind>(protobuf.kind());
+    lastDataUs = protobuf.lastdataus();
+    lastDisconnectUs = protobuf.lastdisconnectus();
 }
 
 Link::operator PbMonitor::Link() const {
@@ -271,6 +374,9 @@ Link::operator PbMonitor::Link() const {
     ret.set_bytessent(bytesSent);
     ret.set_bytesreceived(bytesReceived);
     ret.set_rttms(rttMs);
+    ret.set_kind(static_cast<PbMonitor::LinkKind>(kind));
+    ret.set_lastdataus(lastDataUs);
+    ret.set_lastdisconnectus(lastDisconnectUs);
     return ret;
 }
 

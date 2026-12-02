@@ -17,7 +17,6 @@ class Capability(Enum):
     CAPABILITY_CPU_STATS = 0
     CAPABILITY_RAM_STATS = 1
     CAPABILITY_CONNECTION_STATS = 2
-    CAPABILITY_FIX = 3
 
 class Severity(Enum):
     SEVERITY_DEBUG = 0
@@ -27,12 +26,54 @@ class Severity(Enum):
 
 
 @dataclass
+class CapabilityEntry:
+    capability: Capability = None
+    
+    _proto_message: monitor_pb2.CapabilityEntry = field(init=False, repr=False)
+
+    def __post_init__(self):
+        self._proto_message = monitor_pb2.CapabilityEntry()
+
+    def _populate_proto(self):
+        self._proto_message.capability = self.capability.value
+
+    @classmethod
+    def _from_proto(cls, proto_message) -> "CapabilityEntry":
+        return cls(
+            capability = Capability(proto_message.capability),
+        )
+
+    def __str__(self):
+        return self.serializeAsJsonString()
+
+    def serializeAsProtobufString(self) -> bytes:
+        self._populate_proto()
+        return self._proto_message.SerializeToString()
+
+    @classmethod
+    def deserializeFromProtobufString(cls, data: bytes) -> "CapabilityEntry":
+        message = monitor_pb2.CapabilityEntry()
+        message.ParseFromString(data)
+        return cls._from_proto(message)
+
+    def serializeAsJsonString(self) -> str:
+        self._populate_proto()
+        return MessageToJson(self._proto_message, preserving_proto_field_name=True)
+
+    @classmethod
+    def deserializeFromJsonString(cls, data: str) -> "CapabilityEntry":
+        message = monitor_pb2.CapabilityEntry()
+        Parse(data, message)
+        return cls.deserializeFromProtobufString(message.SerializeToString())
+
+@dataclass
 class Setup:
     timestamp: int = 0
     name: str = ""
     version: str = ""
     address: str = ""
     heartbeatSeconds: int = 0
+    capabilities: List[CapabilityEntry] = field(default_factory=list)
     
     _proto_message: monitor_pb2.Setup = field(init=False, repr=False)
 
@@ -45,6 +86,11 @@ class Setup:
         self._proto_message.version = self.version
         self._proto_message.address = self.address
         self._proto_message.heartbeatSeconds = self.heartbeatSeconds
+        del self._proto_message.capabilities[:]
+        for val in self.capabilities:
+            val._populate_proto()
+            tmp = self._proto_message.capabilities.add()
+            tmp.CopyFrom(val._proto_message)
 
     @classmethod
     def _from_proto(cls, proto_message) -> "Setup":
@@ -54,6 +100,7 @@ class Setup:
             version = proto_message.version,
             address = proto_message.address,
             heartbeatSeconds = proto_message.heartbeatSeconds,
+            capabilities=[CapabilityEntry._from_proto(val) for val in proto_message.capabilities],
         )
 
     def __str__(self):
@@ -168,6 +215,59 @@ class Alive:
         return cls.deserializeFromProtobufString(message.SerializeToString())
 
 @dataclass
+class Log:
+    timestamp: int = 0
+    severity: Severity = None
+    text: str = ""
+    dropped: int = 0
+    truncated: bool = False
+    
+    _proto_message: monitor_pb2.Log = field(init=False, repr=False)
+
+    def __post_init__(self):
+        self._proto_message = monitor_pb2.Log()
+
+    def _populate_proto(self):
+        self._proto_message.timestamp = self.timestamp
+        self._proto_message.severity = self.severity.value
+        self._proto_message.text = self.text
+        self._proto_message.dropped = self.dropped
+        self._proto_message.truncated = self.truncated
+
+    @classmethod
+    def _from_proto(cls, proto_message) -> "Log":
+        return cls(
+            timestamp = proto_message.timestamp,
+            severity = Severity(proto_message.severity),
+            text = proto_message.text,
+            dropped = proto_message.dropped,
+            truncated = proto_message.truncated,
+        )
+
+    def __str__(self):
+        return self.serializeAsJsonString()
+
+    def serializeAsProtobufString(self) -> bytes:
+        self._populate_proto()
+        return self._proto_message.SerializeToString()
+
+    @classmethod
+    def deserializeFromProtobufString(cls, data: bytes) -> "Log":
+        message = monitor_pb2.Log()
+        message.ParseFromString(data)
+        return cls._from_proto(message)
+
+    def serializeAsJsonString(self) -> str:
+        self._populate_proto()
+        return MessageToJson(self._proto_message, preserving_proto_field_name=True)
+
+    @classmethod
+    def deserializeFromJsonString(cls, data: str) -> "Log":
+        message = monitor_pb2.Log()
+        Parse(data, message)
+        return cls.deserializeFromProtobufString(message.SerializeToString())
+
+@dataclass
 class CpuStats:
     timestamp: int = 0
     usage: float = 0.0
@@ -266,6 +366,11 @@ class RAMStats:
         message = monitor_pb2.RAMStats()
         Parse(data, message)
         return cls.deserializeFromProtobufString(message.SerializeToString())
+class LinkKind(Enum):
+    LINK_KIND_UNKNOWN = 0
+    LINK_KIND_ANTENNA = 1
+    LINK_KIND_CLIENT = 2
+
 
 @dataclass
 class Link:
@@ -274,6 +379,9 @@ class Link:
     bytesSent: int = 0
     bytesReceived: int = 0
     rttMs: float = 0.0
+    kind: LinkKind = None
+    lastDataUs: int = 0
+    lastDisconnectUs: int = 0
     
     _proto_message: monitor_pb2.Link = field(init=False, repr=False)
 
@@ -286,6 +394,9 @@ class Link:
         self._proto_message.bytesSent = self.bytesSent
         self._proto_message.bytesReceived = self.bytesReceived
         self._proto_message.rttMs = self.rttMs
+        self._proto_message.kind = self.kind.value
+        self._proto_message.lastDataUs = self.lastDataUs
+        self._proto_message.lastDisconnectUs = self.lastDisconnectUs
 
     @classmethod
     def _from_proto(cls, proto_message) -> "Link":
@@ -295,6 +406,9 @@ class Link:
             bytesSent = proto_message.bytesSent,
             bytesReceived = proto_message.bytesReceived,
             rttMs = proto_message.rttMs,
+            kind = LinkKind(proto_message.kind),
+            lastDataUs = proto_message.lastDataUs,
+            lastDisconnectUs = proto_message.lastDisconnectUs,
         )
 
     def __str__(self):

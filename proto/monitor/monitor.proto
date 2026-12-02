@@ -2,20 +2,24 @@ syntax = "proto3";
 
 package PbMonitor;
 
+// Field and enum numbers are part of the wire format: never reuse or change them.
+// A timestamp equal to 0 means "not available" (never set), not the Unix epoch.
+
 enum ServiceState {
     SERVICE_STATE_INIT = 0;
     SERVICE_STATE_IDLE = 1;
     SERVICE_STATE_RUN = 2;
     SERVICE_STATE_ERROR = 3;
     SERVICE_STATE_STOP = 4;
-    SERVICE_STATE_OFFLINE = 5; 
+    // Only ever published by the broker, as the Last Will.
+    SERVICE_STATE_OFFLINE = 5;
 }
 
 enum Capability {
     CAPABILITY_CPU_STATS = 0;
     CAPABILITY_RAM_STATS = 1;
     CAPABILITY_CONNECTION_STATS = 2;
-    CAPABILITY_FIX = 3;
+    // Number 3 was CAPABILITY_FIX, which had no message: never reuse it.
 }
 
 enum Severity {
@@ -25,12 +29,20 @@ enum Severity {
     SEVERITY_ERROR = 3;
 }
 
+// Wraps a single Capability, because the generator supports lists of
+// messages but not lists of enums.
+message CapabilityEntry {
+    Capability capability = 1;
+}
+
 message Setup {
-    uint64 timestamp = 1;          
+    uint64 timestamp = 1;
     string name = 2;
     string version = 3;
     string address = 4;
     uint32 heartbeatSeconds = 5;
+    // Capabilities enabled in this run of the service.
+    repeated CapabilityEntry capabilities = 6;
 }
 
 message State {
@@ -43,29 +55,54 @@ message Alive {
     uint64 uptimeMs = 2;
 }
 
+message Log {
+    uint64 timestamp = 1;
+    Severity severity = 2;
+    // Valid UTF-8, at most 1 KB. If the original is longer, this holds its
+    // head and tail, with a marker in between, and truncated is set.
+    string text = 3;
+    // Logs dropped by the rate limit since the previous one was sent.
+    uint32 dropped = 4;
+    // True when text is not the whole original message.
+    bool truncated = 5;
+}
+
 message CpuStats {
     uint64 timestamp = 1;
-    double usage = 2;            
-    double processUsage = 3; 
-    double temperature = 4; 
+    double usage = 2;
+    double processUsage = 3;
+    double temperature = 4;
 }
 
 message RAMStats {
     uint64 timestamp = 1;
-    double usage = 2;            
+    double usage = 2;
     double processUsage = 3;
     uint64 memoryAvailable = 4;
 }
 
+enum LinkKind {
+    LINK_KIND_UNKNOWN = 0;
+    LINK_KIND_ANTENNA = 1;
+    LINK_KIND_CLIENT = 2;
+}
+
 message Link {
-    string name = 1;               
+    string name = 1;
     bool connected = 2;
     uint64 bytesSent = 3;
     uint64 bytesReceived = 4;
-    double rttMs = 5;              
+    // NaN when not measured.
+    double rttMs = 5;
+    LinkKind kind = 6;
+    // Last time data arrived on this link. Only set in the disconnection message.
+    uint64 lastDataUs = 7;
+    // Time the link went down. 0 while connected.
+    uint64 lastDisconnectUs = 8;
 }
 
 message ConnectionStats {
     uint64 timestamp = 1;
+    // Full list of links, sent on change and as a slow periodic refresh.
     repeated Link links = 2;
 }

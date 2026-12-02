@@ -1,0 +1,56 @@
+{
+    "$schema": "http://json-schema.org/draft-04/schema#",
+    "$ref": "#/definitions/Log",
+    "definitions": {
+        "Log": {
+            "required": [
+                "timestamp",
+                "severity",
+                "text",
+                "dropped",
+                "truncated"
+            ],
+            "properties": {
+                "timestamp": {
+                    "type": "integer"
+                },
+                "severity": {
+                    "enum": [
+                        "SEVERITY_DEBUG",
+                        0,
+                        "SEVERITY_INFO",
+                        1,
+                        "SEVERITY_WARNING",
+                        2,
+                        "SEVERITY_ERROR",
+                        3
+                    ],
+                    "oneOf": [
+                        {
+                            "type": "string"
+                        },
+                        {
+                            "type": "integer"
+                        }
+                    ],
+                    "title": "Severity"
+                },
+                "text": {
+                    "type": "string",
+                    "description": "Valid UTF-8, at most 1 KB. If the original is longer, this holds its head and tail, with a marker in between, and truncated is set."
+                },
+                "dropped": {
+                    "type": "integer",
+                    "description": "Logs dropped by the rate limit since the previous one was sent."
+                },
+                "truncated": {
+                    "type": "boolean",
+                    "description": "True when text is not the whole original message."
+                }
+            },
+            "additionalProperties": false,
+            "type": "object",
+            "title": "Log"
+        }
+    }
+}

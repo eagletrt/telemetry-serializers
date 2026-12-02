@@ -27,8 +27,7 @@ enum class Capability
 {
     CAPABILITY_CPU_STATS = 0,
     CAPABILITY_RAM_STATS = 1,
-    CAPABILITY_CONNECTION_STATS = 2,
-    CAPABILITY_FIX = 3
+    CAPABILITY_CONNECTION_STATS = 2
 };
 
 enum class Severity
@@ -39,6 +38,20 @@ enum class Severity
     SEVERITY_ERROR = 3
 };
 
+struct CapabilityEntry
+{
+    Capability capability{};
+    
+    CapabilityEntry() = default;
+    CapabilityEntry(const PbMonitor::CapabilityEntry& protobuf);
+    operator PbMonitor::CapabilityEntry() const;
+
+    std::string serializeAsJsonString() const;
+    std::string serializeAsProtobufString() const;
+    bool deserializeFromJsonString(const std::string& str);
+    bool deserializeFromProtobufString(const std::string& str);
+};
+
 struct Setup
 {
     uint64_t timestamp{};
@@ -46,6 +59,7 @@ struct Setup
     std::string version{};
     std::string address{};
     uint32_t heartbeatSeconds{};
+    std::vector<CapabilityEntry> capabilities;
     
     Setup() = default;
     Setup(const PbMonitor::Setup& protobuf);
@@ -87,6 +101,24 @@ struct Alive
     bool deserializeFromProtobufString(const std::string& str);
 };
 
+struct Log
+{
+    uint64_t timestamp{};
+    Severity severity{};
+    std::string text{};
+    uint32_t dropped{};
+    bool truncated{};
+    
+    Log() = default;
+    Log(const PbMonitor::Log& protobuf);
+    operator PbMonitor::Log() const;
+
+    std::string serializeAsJsonString() const;
+    std::string serializeAsProtobufString() const;
+    bool deserializeFromJsonString(const std::string& str);
+    bool deserializeFromProtobufString(const std::string& str);
+};
+
 struct CpuStats
 {
     uint64_t timestamp{};
@@ -121,6 +153,13 @@ struct RAMStats
     bool deserializeFromProtobufString(const std::string& str);
 };
 
+enum class LinkKind
+{
+    LINK_KIND_UNKNOWN = 0,
+    LINK_KIND_ANTENNA = 1,
+    LINK_KIND_CLIENT = 2
+};
+
 struct Link
 {
     std::string name{};
@@ -128,6 +167,9 @@ struct Link
     uint64_t bytesSent{};
     uint64_t bytesReceived{};
     double rttMs{};
+    LinkKind kind{};
+    uint64_t lastDataUs{};
+    uint64_t lastDisconnectUs{};
     
     Link() = default;
     Link(const PbMonitor::Link& protobuf);
