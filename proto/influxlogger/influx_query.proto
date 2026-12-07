@@ -82,4 +82,6 @@ message QueryStatus
     uint32 protocolVersion = 9;        // current version: 1
     repeated QueryChunkInfo chunks = 10;  // manifest sent with COMPLETED, for verification
     map<string, string> details = 11;     // future diagnostic fields, without touching the schema
+    string vehicleId = 12;             // redundant with topic, useful for logs and replay
+    string deviceId = 13;              // redundant with topic, useful for logs and replay
 }
