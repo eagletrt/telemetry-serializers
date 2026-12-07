@@ -95,7 +95,9 @@
                 "totalRows",
                 "protocolVersion",
                 "chunks",
-                "details"
+                "details",
+                "vehicleId",
+                "deviceId"
             ],
             "properties": {
                 "transactionId": {
@@ -197,6 +199,14 @@
                     },
                     "type": "object",
                     "description": "future diagnostic fields, without touching the schema"
+                },
+                "vehicleId": {
+                    "type": "string",
+                    "description": "redundant with topic, useful for logs and replay"
+                },
+                "deviceId": {
+                    "type": "string",
+                    "description": "redundant with topic, useful for logs and replay"
                 }
             },
             "additionalProperties": false,
