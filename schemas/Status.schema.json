@@ -38,7 +38,8 @@
                 "canlibBuildTime",
                 "telemetryBuildTime",
                 "messagesPerSecond",
-                "flashing"
+                "flashing",
+                "canlibHash"
             ],
             "properties": {
                 "timestamp": {
@@ -96,6 +97,9 @@
                 },
                 "flashing": {
                     "type": "boolean"
+                },
+                "canlibHash": {
+                    "type": "string"
                 }
             },
             "additionalProperties": false,

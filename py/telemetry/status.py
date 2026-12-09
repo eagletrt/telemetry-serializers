@@ -76,6 +76,7 @@ class Status:
     telemetryBuildTime: int = 0
     messagesPerSecond: List[MessagesPerSecond] = field(default_factory=list)
     flashing: bool = False
+    canlibHash: str = ""
     
     _proto_message: status_pb2.Status = field(init=False, repr=False)
 
@@ -97,6 +98,7 @@ class Status:
             tmp = self._proto_message.messagesPerSecond.add()
             tmp.CopyFrom(val._proto_message)
         self._proto_message.flashing = self.flashing
+        self._proto_message.canlibHash = self.canlibHash
 
     @classmethod
     def _from_proto(cls, proto_message) -> "Status":
@@ -111,6 +113,7 @@ class Status:
             telemetryBuildTime = proto_message.telemetryBuildTime,
             messagesPerSecond=[MessagesPerSecond._from_proto(val) for val in proto_message.messagesPerSecond],
             flashing = proto_message.flashing,
+            canlibHash = proto_message.canlibHash,
         )
 
     def __str__(self):

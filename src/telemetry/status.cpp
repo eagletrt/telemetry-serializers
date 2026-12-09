@@ -69,6 +69,7 @@ Status::Status(const PbTelemetry::Status& protobuf) {
     telemetryBuildTime = protobuf.telemetrybuildtime();
     messagesPerSecond = {protobuf.messagespersecond().begin(), protobuf.messagespersecond().end()};
     flashing = protobuf.flashing();
+    canlibHash = protobuf.canlibhash();
 }
 
 Status::operator PbTelemetry::Status() const {
@@ -83,6 +84,7 @@ Status::operator PbTelemetry::Status() const {
     ret.set_telemetrybuildtime(telemetryBuildTime);
     *(ret.mutable_messagespersecond()) = {messagesPerSecond.begin(), messagesPerSecond.end()};
     ret.set_flashing(flashing);
+    ret.set_canlibhash(canlibHash);
     return ret;
 }
 
