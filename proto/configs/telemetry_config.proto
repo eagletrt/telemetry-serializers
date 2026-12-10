@@ -6,7 +6,8 @@ message CanDevice
 {
     string socket = 1;
     string name = 2;
-    repeated string networks = 3;
+    optional float bitrate = 3;
+    repeated string networks = 4;
 }
 
 message GpsDevice

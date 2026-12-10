@@ -10,6 +10,7 @@ from google.protobuf.json_format import MessageToJson, Parse
 class CanDevice:
     socket: str = ""
     name: str = ""
+    bitrate: float = 0.0
     networks: List[str] = field(default_factory=list)
     
     _proto_message: telemetry_config_pb2.CanDevice = field(init=False, repr=False)
@@ -20,6 +21,7 @@ class CanDevice:
     def _populate_proto(self):
         self._proto_message.socket = self.socket
         self._proto_message.name = self.name
+        self._proto_message.bitrate = self.bitrate
         del self._proto_message.networks[:]
         for val in self.networks:
             self._proto_message.networks.append(val)
@@ -29,6 +31,7 @@ class CanDevice:
         return cls(
             socket = proto_message.socket,
             name = proto_message.name,
+            bitrate = proto_message.bitrate,
             networks=[str(val) for val in proto_message.networks],
         )
 

@@ -10,6 +10,7 @@ namespace Configs
 CanDevice::CanDevice(const PbConfigs::CanDevice& protobuf) {
     socket = protobuf.socket();
     name = protobuf.name();
+    bitrate = protobuf.bitrate();
     networks = {protobuf.networks().begin(), protobuf.networks().end()};
 }
 
@@ -17,6 +18,7 @@ CanDevice::operator PbConfigs::CanDevice() const {
     PbConfigs::CanDevice ret;
     ret.set_socket(socket);
     ret.set_name(name);
+    ret.set_bitrate(bitrate);
     *(ret.mutable_networks()) = {networks.begin(), networks.end()};
     return ret;
 }
