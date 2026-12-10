@@ -81,7 +81,7 @@
             "additionalProperties": false,
             "type": "object",
             "title": "Query Chunk Info",
-            "description": "Descriptor of a chunk published on {vehicleId}/{deviceId}/query/{transactionId}/data/content/{network}--{measurement} The payload (compressed CSV) remains the raw body of that topic: only metadata travels here."
+            "description": "Descriptor of a chunk published on {vehicleId}/{deviceId}/query/{transactionId}/data/content/{network}/{measurement} The payload (compressed CSV) remains the raw body of that topic: only metadata travels here."
         },
         "QueryStatus": {
             "required": [
@@ -95,7 +95,9 @@
                 "totalRows",
                 "protocolVersion",
                 "chunks",
-                "details"
+                "details",
+                "vehicleId",
+                "deviceId"
             ],
             "properties": {
                 "transactionId": {
@@ -189,7 +191,7 @@
                     },
                     "additionalProperties": false,
                     "type": "array",
-                    "description": "manifest sent with COMPLETED, for verification"
+                    "description": "manifest sent with COMPLETED, for verification; may be empty (too big for very large queries)"
                 },
                 "details": {
                     "additionalProperties": {
@@ -197,6 +199,14 @@
                     },
                     "type": "object",
                     "description": "future diagnostic fields, without touching the schema"
+                },
+                "vehicleId": {
+                    "type": "string",
+                    "description": "redundant with topic, useful for logs and replay"
+                },
+                "deviceId": {
+                    "type": "string",
+                    "description": "redundant with topic, useful for logs and replay"
                 }
             },
             "additionalProperties": false,

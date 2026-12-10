@@ -183,6 +183,8 @@ class QueryStatus:
     protocolVersion: int = 0
     chunks: List[QueryChunkInfo] = field(default_factory=list)
     details: Dict[str, str] = field(default_factory=dict)
+    vehicleId: str = ""
+    deviceId: str = ""
     
     _proto_message: influx_query_pb2.QueryStatus = field(init=False, repr=False)
 
@@ -207,6 +209,8 @@ class QueryStatus:
         self._proto_message.details.clear()
         for key, val in self.details.items():
             self._proto_message.details[key] = val
+        self._proto_message.vehicleId = self.vehicleId
+        self._proto_message.deviceId = self.deviceId
 
     @classmethod
     def _from_proto(cls, proto_message) -> "QueryStatus":
@@ -222,6 +226,8 @@ class QueryStatus:
             protocolVersion = proto_message.protocolVersion,
             chunks=[QueryChunkInfo._from_proto(val) for val in proto_message.chunks],
             details={key: str(val) for key, val in proto_message.details.items()},
+            vehicleId = proto_message.vehicleId,
+            deviceId = proto_message.deviceId,
         )
 
     def __str__(self):

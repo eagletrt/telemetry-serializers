@@ -40,9 +40,6 @@
                 "name": {
                     "type": "string"
                 },
-                "bitrate": {
-                    "type": "number"
-                },
                 "networks": {
                     "items": {
                         "type": "string"

@@ -31,4 +31,5 @@ message Status
     uint64 telemetryBuildTime = 8;
     repeated MessagesPerSecond messagesPerSecond = 10;
     bool flashing = 11;
+    string canlibHash = 12;
 }

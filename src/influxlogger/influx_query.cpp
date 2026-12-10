@@ -143,6 +143,8 @@ QueryStatus::QueryStatus(const PbInfluxLogger::QueryStatus& protobuf) {
     protocolVersion = protobuf.protocolversion();
     chunks = {protobuf.chunks().begin(), protobuf.chunks().end()};
     details = {protobuf.details().begin(), protobuf.details().end()};
+    vehicleId = protobuf.vehicleid();
+    deviceId = protobuf.deviceid();
 }
 
 QueryStatus::operator PbInfluxLogger::QueryStatus() const {
@@ -158,6 +160,8 @@ QueryStatus::operator PbInfluxLogger::QueryStatus() const {
     ret.set_protocolversion(protocolVersion);
     *(ret.mutable_chunks()) = {chunks.begin(), chunks.end()};
     *(ret.mutable_details()) = {details.begin(), details.end()};
+    ret.set_vehicleid(vehicleId);
+    ret.set_deviceid(deviceId);
     return ret;
 }
 

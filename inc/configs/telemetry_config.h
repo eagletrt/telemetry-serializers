@@ -17,7 +17,6 @@ struct CanDevice
 {
     std::string socket{};
     std::string name{};
-    float bitrate{};
     std::vector<std::string> networks;
     
     CanDevice() = default;

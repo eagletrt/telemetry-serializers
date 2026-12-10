@@ -52,6 +52,7 @@ struct Status
     uint64_t telemetryBuildTime{};
     std::vector<MessagesPerSecond> messagesPerSecond;
     bool flashing{};
+    std::string canlibHash{};
     
     Status() = default;
     Status(const PbTelemetry::Status& protobuf);

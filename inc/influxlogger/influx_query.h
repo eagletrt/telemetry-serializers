@@ -106,6 +106,8 @@ struct QueryStatus
     uint32_t protocolVersion{};
     std::vector<QueryChunkInfo> chunks;
     std::unordered_map<std::string, std::string> details;
+    std::string vehicleId{};
+    std::string deviceId{};
     
     QueryStatus() = default;
     QueryStatus(const PbInfluxLogger::QueryStatus& protobuf);

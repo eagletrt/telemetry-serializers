@@ -81,7 +81,7 @@
             "additionalProperties": false,
             "type": "object",
             "title": "Query Chunk Info",
-            "description": "Descriptor of a chunk published on {vehicleId}/{deviceId}/query/{transactionId}/data/content/{network}--{measurement} The payload (compressed CSV) remains the raw body of that topic: only metadata travels here."
+            "description": "Descriptor of a chunk published on {vehicleId}/{deviceId}/query/{transactionId}/data/content/{network}/{measurement} The payload (compressed CSV) remains the raw body of that topic: only metadata travels here."
         }
     }
 }
