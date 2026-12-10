@@ -51,7 +51,7 @@ message QueryRequest
 }
 
 // Descriptor of a chunk published on
-// {vehicleId}/{deviceId}/query/{transactionId}/data/content/{network}--{measurement}
+// {vehicleId}/{deviceId}/query/{transactionId}/data/content/{network}/{measurement}
 // The payload (compressed CSV) remains the raw body of that topic: only metadata travels here.
 message QueryChunkInfo
 {
@@ -80,6 +80,8 @@ message QueryStatus
     uint64 totalChunks = 7;            // set on COMPLETED
     uint64 totalRows = 8;              // set on COMPLETED
     uint32 protocolVersion = 9;        // current version: 1
-    repeated QueryChunkInfo chunks = 10;  // manifest sent with COMPLETED, for verification
+    repeated QueryChunkInfo chunks = 10;  // manifest sent with COMPLETED, for verification; may be empty (too big for very large queries)
     map<string, string> details = 11;     // future diagnostic fields, without touching the schema
+    string vehicleId = 12;             // redundant with topic, useful for logs and replay
+    string deviceId = 13;              // redundant with topic, useful for logs and replay
 }
